@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>CK3 • Restore missing trade roads</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f2e9;color:#233c39;font:16px/1.53 system-ui,sans-serif}
+header{background:#153d39;color:#fffaf0;border-top:5px solid #c89150;padding:32px 0}
+main,header>div{width:min(920px,92vw);margin:auto}main{padding:24px 0 42px}p{margin:8px 0 13px}h1,h2{font:normal clamp(31px,5vw,47px)/1.08 Georgia,serif;margin:10px 0 14px;letter-spacing:-.02em}h2{font-size:27px;margin:0 0 9px}
+header p{max-width:740px;color:#d9ebe4;margin-bottom:0}.over{font-weight:750;font-size:12px;letter-spacing:1.55px;color:#f1c891;text-transform:uppercase}
+.note{padding:13px 17px;border-left:4px solid #b3722f;background:#f5e7d2;margin-bottom:22px;font-size:15px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}.box,.work,details{border-radius:8px;background:#fffefa;border:1px solid #d6d7cd;padding:19px}
+label{display:block;font-weight:700;font-size:17px}label i{font:600 13px system-ui;color:#986025;margin-right:8px}.box{display:flex;flex-direction:column;justify-content:space-between}.box p,footer,small{color:#536461;font-size:14px}
+input{display:block;max-width:100%;width:100%;font-size:14px}input::file-selector-button{background:#e2eee8;border:1px solid #acc1b7;border-radius:4px;padding:8px 12px;color:#154f47;cursor:pointer;margin-right:10px}
+button,.action{font:600 15px system-ui,sans-serif;border-radius:5px;padding:11px 15px;border:0;background:#1f6054;color:white;cursor:pointer;text-decoration:none}
+button:disabled{background:#e2e8e4;color:#65736f;cursor:default}.action{background:#903e20}.line{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.work{margin-bottom:26px}#msg{padding:11px 14px;background:#f1f5f0;border-left:3px solid #24665b;font-size:15px;overflow-wrap:anywhere;margin:16px 0 8px}#msg[data-error="yes"]{background:#fcece3;border-color:#a04325}
+small{display:block}details{margin-top:16px}summary{cursor:pointer;font-weight:700}li{padding-left:4px;margin:7px 0}ol{padding-left:21px}footer{margin-top:24px;border-top:1px solid #d2cebe;padding-top:10px}code{font-size:.92em;overflow-wrap:anywhere}pre{overflow:auto;background:#edf1eb;padding:12px;font-size:14px}a{color:#165e55}
+[hidden]{display:none!important}input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #c98239;outline-offset:3px}
+@media(max-width:620px){.pair{grid-template-columns:1fr}header{padding:20px 0}.box,.work,details{padding:14px}}
+@media print{body{background:white;color:black;font-size:11pt}header{background:white;color:black;padding:8px 0}header p,.over{color:black}input,.line,#msg{display:none}.work{padding:0;border:none}details{break-inside:avoid}h1{font-size:26pt}}
+</style></head>
+<body><header><div><div class="over">Crusader Kings III &nbsp; / &nbsp; 1.20 to 1.21 &nbsp; / &nbsp; Community utility</div>
+<h1>Restore missing trade roads</h1>
+<p>Use this when a converted campaign shows client merchants but no eligible goods. Check for an empty road database before making any change. Files stay on your computer.</p></div></header>
+<main>
+<div class="note"><strong>Back up the campaign first.</strong> Keep a copy outside the game’s save folder. This unofficial tool restores road records only. It cannot create missing merchant families or guarantee that a particular good is available.</div>
+<h2>Check your campaign</h2>
+<p>Load the affected campaign in 1.21. Pause and make a named, local, non-Ironman manual save. You can check this file alone before creating a reference.</p>
+<div class="pair">
+<div class="box"><div><label for="target"><i>01</i> Converted campaign</label><p>Choose the 1.21 save with the progress you want to keep. Keep the original 1.20 backup separate.</p></div><input id="target" type="file" accept=".ck3"></div>
+<div class="box"><div><label for="reference"><i>02</i> Fresh reference</label><p>Start a new game on the same patch with the same map, DLC and mods. Pause immediately. Save locally with a different name. Any ruler will do.</p></div><input id="reference" type="file" accept=".ck3"></div>
+</div>
+<div class="work">
+<div class="line"><button id="analyze">Check saves</button><button id="make" disabled>Create repaired copy</button><a class="action" id="download" hidden>Download repaired save</a></div>
+<div id="msg" role="status" aria-live="polite">Start with the converted campaign or choose both files.</div>
+<small>Check the road count before creating a copy. A fresh standard map on 1.21.1.1 had 4,201 roads. Counts may differ by version and map. If the count looks unusually small, check your reference.</small>
+<noscript>This offline utility needs JavaScript enabled in a desktop browser.</noscript>
+</div>
+<h2>Test in CK3</h2>
+<ol>
+<li>Put the downloaded <code>.ck3</code> file alongside your original. Load it via <strong>Load Game</strong> with the matching playset. Check your ruler and date.</li>
+<li>Open <strong>Trade → Client Merchants</strong>. Select an available client and choose <strong>Commission Trade Route</strong>. Pick a market you own.</li>
+<li>Test a specific good with unmet demand there and an uncommitted surplus in a nearby market. If it is selectable, commission it and check imports after one or two monthly updates.</li>
+<li>Save under another name and reload to check that the change persists. If anything looks wrong, return to the backup.</li></ol>
+<details><summary>Which saves can this read?</summary>
+<p>The campaign must be a standard compressed text save (<code>SAV0102</code>) on 1.21.x. For the reference, use a fresh manual save or a compatible compressed binary autosave (<code>SAV0103</code>). Manual saves are preferable if a binary layout is rejected. Copy autosaves before starting another game, since the game may overwrite them.</p>
+<p>The tool checks matching patch and save format, listed DLC, mod names and order, and province IDs. It cannot verify the actual contents or revisions of installed mods. Unrecognized layouts, Ironman, and existing road databases are rejected. Only single-entry CK3 archives up to 768 MiB decompressed are supported. Use an up-to-date desktop browser with raw DEFLATE support.</p>
+</details>
+<details><summary>What changes in the copied save?</summary>
+<p>The tool locates the top-level <code>roads</code> section of the decompressed <code>gamestate</code> and requires an empty <code>database</code>. Each reference road supplies its own ID, type and tier, including tier zero. The following is an illustrative record.</p>
+<pre>roads={
+    database={
+        0={
+            type=aachen_to_brabant_road
+            tier=0
+        }
+    }
+}</pre>
+<p>Route assignments, phase modifiers, dates, merchants, markets and other reference data stay out of the copy. The tool preserves the campaign header and all other game-state bytes, updates ZIP lengths, directory offset and CRC-32, then decompresses the result to compare it byte for byte with the expected edit.</p>
+</details>
+<details><summary>What if only some goods are unavailable?</summary>
+<p>Check the merchant’s availability, market ownership, source surplus, route reach and the disabled good’s tooltip. A distribution route can already be filling the need. If the client list is empty, check patronage separately. This tool cannot seed companies or repair other conversion losses.</p>
+</details>
+<footer>Unofficial community workaround · File-level checks on CK3 1.21.1.1. Other builds and modded maps may behave differently. Share this page and the guide. Keep your saves private.</footer>
+</main><script>
+'use strict';
+// Local CK3 road repair. Read only the two user-selected saves. No remote dependencies.
+const ascii = new TextDecoder('latin1'), utf8 = new TextDecoder('utf-8',{fatal:true}), enc = new TextEncoder();
+const lim = 768 * 1048576;
+const guard=(ok,msg)=>{if(!ok)throw new Error(msg)};
+const hex = s => Uint8Array.from(s.match(/../g),c=>parseInt(c,16));
+function eqAt(x,p,seq){
+  if(p<0||p+seq.length>x.length)return false;
+  for(let i=0;i<seq.length;i++) if(x[p+i]!==seq[i])return false;
+  return true;
+}
+function locate(x,seq,from=0){
+  let i=from;
+  while((i=x.indexOf(seq[0],i))!==-1){
+    if(eqAt(x,i,seq))return i;
+    i++;
+  }
+  return -1;
+}
+function unique(x,seq,label){
+  const pos=locate(x,seq);
+  guard(pos>=0 && locate(x,seq,pos+1)<0,'Cannot identify a unique '+label+'. Use a fresh local save.');
+  return pos;
+}
+const crcTable=Uint32Array.from({length:256},(_,i)=>{
+  let c=i;
+  for(let j=0;j<8;j++)c=c&1 ? (c>>>1)^0xedb88320 : c>>>1;
+  return c>>>0;
+});
+function checksum(parts){
+  let c=0xffffffff;
+  for(const a of parts)for(let i=0;i<a.length;i++) c=(c>>>8)^crcTable[(c^a[i])&255];
+  return (c^0xffffffff)>>>0;
+}
+function view(a){return new DataView(a.buffer,a.byteOffset,a.byteLength)}
+function u16(a,i){return view(a).getUint16(i,true)}
+function u32(a,i){return view(a).getUint32(i,true)}
+function put(a,i,v){view(a).setUint32(i,v,true)}
+// Restrict edits to native single-entry archives with the layout we can round-trip.
+function envelope(a) {
+  const err='Unrecognized CK3 archive. Use a standard local .ck3 save from the game, without extracting or repacking it.';
+  const h=ascii.decode(a.subarray(0,24));
+  guard(/^SAV010[23][a-f0-9]{16}\n$/i.test(h),err);
+  const start=24+parseInt(h.slice(15,23),16), z=a.length-22, cd=z-55, payload=start+39;
+  guard(start>24 && start<8*1048576 && payload<cd,err);
+  guard(u32(a,start)===0x04034b50 && u32(a,cd)===0x02014b50 && u32(a,z)===0x06054b50,err);
+  guard(u16(a,start+6)===0 && u16(a,start+8)===8 && u16(a,start+26)===9 && !u16(a,start+28),err);
+  guard(u16(a,cd+8)===0&&u16(a,cd+10)===8&&u16(a,cd+28)===9&&!u16(a,cd+30)&&!u16(a,cd+32)&&!u32(a,cd+42),err);
+  guard(!u32(a,z+4)&&u16(a,z+8)===1&&u16(a,z+10)===1&&u32(a,z+12)===55&&u32(a,z+16)===cd-start&&!u16(a,z+20),err);
+  guard([start+30,cd+46].every(i=>eqAt(a,i,enc.encode('gamestate'))),err);
+  const crc=u32(a,start+14), len=u32(a,start+22);
+  guard(u32(a,start+18)===cd-payload&&crc===u32(a,cd+16)&&u32(a,cd+20)===cd-payload&&len===u32(a,cd+24),err);
+  guard(len>start-24&&len<=lim,'This utility supports up to 768 MiB of decompressed game data.');
+  return {a,bin:h[6]==='3',start,cd,payload,crc,len,meta:a.subarray(24,start)};
+}
+async function inflate(z,expected){
+  const reader=new Blob([z.a.subarray(z.payload,z.cd)]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const data=expected?null:new Uint8Array(z.len);
+  let p=0,k=0,j=0;
+  try {
+    for(;;){
+      const {value:v,done}=await reader.read();
+      if(done)break;
+      guard(p+v.length<=z.len,'Save exceeds its recorded length.');
+      if(data)data.set(v,p);
+      else {
+        for(let i=0;i<v.length;i++){
+          while(k<expected.length&&j===expected[k].length){k++;j=0}
+          guard(k<expected.length&&v[i]===expected[k][j++],'Output byte check failed.');
+        }
+      }
+      p+=v.length;
+    }
+  } finally {reader.releaseLock()}
+  guard(p===z.len,'Incomplete game data.');
+  guard(checksum(data?[data]:expected)===z.crc,'Save checksum failed.');
+  if(data)guard(eqAt(data,0,z.meta),'The game metadata does not match the archive header.');
+  return data;
+}
+function textMeta(meta) {
+  const s=utf8.decode(meta);
+  const single=k=>s.match(new RegExp('^\\t'+k+'=(.+)$','m'))?.[1]?.trim();
+  const list=k=>{
+    const m=s.match(new RegExp('^\\t'+k+'=(\\{[^{}]*\\})','m'));
+    if(!m){guard(single(k)===undefined,'Cannot read the '+k+' list.');return []}
+    const f=m[1];
+    guard(/^\{(?:\s*"[^"\r\n]*")*\s*\}$/.test(f),'Cannot read the '+k+' list.');
+    return [...f.matchAll(/"([^"]*)"/g)].map(t=>t[1]);
+  };
+  guard(s.startsWith('meta_data={')&&single('ironman')==='no','Only local non-Ironman saves are supported.');
+  return {version:single('version')?.replaceAll('"',''),format:Number(single('save_game_version')),date:single('meta_date'),mods:list('mods'),dlcs:list('dlcs')};
+}
+function binaryMeta(a) {
+  guard(eqAt(a,0,hex('5531010003008f0501000c00'))&&eqAt(a,16,hex('ee0001000f00')),'Unrecognized binary metadata. Make a manual reference save instead.');
+  guard(eqAt(a,a.length-9,hex('c10501000e00000400')),'Reference must be a non-Ironman game.');
+  function list(key) {
+    const tag=hex(key+'01000300'),i=locate(a,tag);
+    if(i===-1)return [];
+    let p=i+tag.length; const items=[];
+    while(u16(a,p)!==4) {
+      guard(u16(a,p)===15,'Unexpected entry in the reference playset.');
+      const len=u16(a,p+2);p+=4;
+      items.push(utf8.decode(a.subarray(p,p+len)));p+=len;
+    }
+    return items;
+  }
+  return {version:utf8.decode(a.subarray(24,24+u16(a,22))),format:u32(a,12),mods:list('c132'),dlcs:list('c032')};
+}
+const sameList=(a,b)=>a.length===b.length && a.every((v,i)=>v===b[i]);
+function matchConfig(t,r){
+  guard(/^1\.21(\.\d+){1,2}$/.test(t.version)&&Number.isInteger(t.format),'Use a converted 1.21 save. This utility cannot upgrade a 1.20 file.');
+  guard(t.version===r.version && t.format===r.format,'The CK3 versions or save formats differ. Save both on the same 1.21 patch.');
+  guard(sameList(t.mods,r.mods),'The listed mods or their order differ. Match the playsets first.');
+  guard(sameList([...t.dlcs].sort(),[...r.dlcs].sort()),'The active DLC lists differ. Match the DLC before making a reference.');
+}
+function provinces(g,bin) {
+  const a=bin?hex('b70601000300'):enc.encode('\nprovinces={');
+  const b=bin?hex('d62701000300e02701000300'):enc.encode('\nlanded_titles={');
+  const start=locate(g,a),end=locate(g,b,start+1);
+  guard(start>=0&&end>start&&end-start<100*1048576,'Cannot verify the province list.');
+  const s=g.subarray(start,end);
+  let ids=[];
+  if(bin){
+    const tag=hex('01000300e12701000300');
+    for(let i=locate(s,tag);i>=0;i=locate(s,tag,i+tag.length)){
+      if(i>=6&&u16(s,i-6)===12)ids.push(u32(s,i-4));
+    }
+  } else ids=[...ascii.decode(s).matchAll(/^\t(\d+)=\{\r?$/gm)].map(x=>Number(x[1]));
+  guard(ids.length>0&&ids.length===new Set(ids).size,'Invalid province list.');
+  return ids.sort((a,b)=>a-b);
+}
+function textRoadBlock(g) {
+  const key=enc.encode('\nroads={'),next=enc.encode('\ntrade_markets={');
+  const start=unique(g,key,'top-level roads block')+1;
+  const end=locate(g,next,start);
+  guard(end>start&&end-start<32*1048576,'Unexpected layout after the roads database.');
+  const s=ascii.decode(g.subarray(start,end));
+  const m=/^roads=\{\s*database=\{([\s\S]*)\}\s*\}\s*$/.exec(s);
+  guard(m,'Cannot identify roads.database.');
+  return {start,end,s,body:m[1]};
+}
+function emptyInsertion(g) {
+  const b=textRoadBlock(g);
+  guard(b.body.trim()==='','This campaign already has road records or an unfamiliar layout. No edit was made.');
+  const nl=b.s.includes('\r\n')?'\r\n':'\n';
+  const at=b.start+b.s.indexOf('database={')+'database={'.length;
+  return {at,nl,addEnd:!b.body.startsWith(nl)};
+}
+// Text reference: keep only direct ID, type and tier fields. Walk nested blocks without copying their contents.
+function fromText(g) {
+  const body=textRoadBlock(g).body;
+  const tokens=body.match(/"(?:[^"\\]|\\.)*"|[{}=]|[^\s{}="]+/g)||[];
+  let q=0;
+  const expect=t=>guard(tokens[q++]===t,'Malformed text reference road record.');
+  const out=[];
+  while(q<tokens.length){
+    const id=tokens[q++];guard(/^\d+$/.test(id),'Invalid road ID.');
+    expect('=');expect('{');
+    const keep={};
+    while(q<tokens.length&&tokens[q]!=='}'){
+      const k=tokens[q++];expect('=');
+      let v=tokens[q++];
+      if(v==='{'){
+        let d=1;
+        while(d&&q<tokens.length){const t=tokens[q++];if(t==='{')d++;else if(t==='}')d--}
+        guard(!d,'Incomplete reference record.');
+      }else if(k==='type'||k==='tier'){
+        guard(v!==undefined&&keep[k]===undefined,'Missing or duplicate road field.');
+        keep[k]=v.startsWith('"')?v.slice(1,-1):v;
+      }
+    }
+    expect('}');
+    guard(keep.type && /^\d+$/.test(keep.tier),'Missing reference road type or tier.');
+    out.push([Number(id),keep.type,Number(keep.tier)]);
+  }
+  return out;
+}
+// Binary reference only. Strictly accept the observed 1.21 record layout, never paste binary into text.
+function fromBinary(g) {
+  const key=hex('113d01000300ab0501000300');
+  let i=unique(g,key,'binary roads database')+key.length;
+  const rows=[];
+  const fail='Unknown binary road layout. Make a fresh manual reference and try again.';
+  function take(n){guard(i+n<=g.length,fail);const j=i;i+=n;return j}
+  const word=()=>u16(g,take(2)),number=()=>u32(g,take(4));
+  function read(){const size=word(),j=take(size);return utf8.decode(g.subarray(j,i))}
+  function need(...ns){for(const v of ns)guard(word()===v,fail)}
+  while(u16(g,i)!==4){
+    need(20);const id=number();
+    need(1,3,0xe1,1,15);const type=read();
+    need(0x27d1,1,12);const tier=number();
+    if(u16(g,i)===0x4053){
+      need(0x4053,1,3);
+      while(u16(g,i)!==4){need(20);number()}
+      need(4);
+    }
+    for(const k of [0x3d13,0x3d06]){
+      need(k,1,12);guard(number()===43791240,fail);
+    }
+    while(u16(g,i)===0x27a9){
+      need(0x27a9,1,3,0x27a9,1,15);read();need(0x2827,1,12);number();need(4);
+    }
+    need(4);rows.push([id,type,tier]);
+    guard(rows.length<=100000,fail);
+  }
+  need(4,4,0x405c,1,3,0x05ab,1,3);
+  return rows;
+}
+function checkRoads(rows){
+  guard(rows.length>0,'Reference has no roads. Use a fresh game started directly on this patch.');
+  const ids=new Set(),types=new Set();
+  for(const [id,type,tier] of rows){
+    guard(Number.isInteger(id)&&id>=0&&id<4294967295&&!ids.has(id),'Duplicate or invalid road ID.');
+    guard(typeof type==='string' && /^[a-zA-Z0-9_-]+$/.test(type)&&!types.has(type),'Duplicate or unfamiliar road type.');
+    guard(Number.isInteger(tier)&&tier>=0&&tier<=5,'Unknown road tier.');
+    ids.add(id);types.add(type);
+  }
+  return rows;
+}
+function roadText(rows,where){
+  const n=where.nl;
+  return enc.encode(rows.map(([id,type,tier])=>n+'\t\t'+id+'={'+n+'\t\t\ttype='+type+n+'\t\t\ttier='+tier+n+'\t\t}').join('')+(where.addEnd?n+'\t':''));
+}
+async function inspect(target,reference,report=()=>{}){
+  guard(target,'Choose the campaign you want to check.');
+  guard(typeof CompressionStream!=='undefined'&&typeof DecompressionStream!=='undefined','Use a current desktop browser with raw DEFLATE support.');
+  guard(target.size<=lim&&(!reference||reference.size<=lim),'This file is too large for the browser utility.');
+  report('Checking CK3 versions, saved DLC and mod lists…');
+  const tz=envelope(new Uint8Array(await target.arrayBuffer()));
+  guard(!tz.bin,'First file is binary. Load the converted campaign and make a named local manual save.');
+  const cfg=textMeta(tz.meta);
+  matchConfig(cfg,cfg);
+  if(!reference){
+    report('Reading the converted campaign…');
+    const game=await inflate(tz);
+    emptyInsertion(game);
+    return {cfg,diagnosis:true};
+  }
+  const rz=envelope(new Uint8Array(await reference.arrayBuffer()));
+  const rc=rz.bin?binaryMeta(rz.meta):textMeta(rz.meta);
+  matchConfig(cfg,rc);
+  report('Checking the converted campaign for an empty road database…');
+  const game=await inflate(tz);
+  const where=emptyInsertion(game),ids=provinces(game,false);
+  report('Comparing province IDs and reading reference roads…');
+  const ref=await inflate(rz);
+  guard(sameList(ids,provinces(ref,rz.bin)),'Province IDs differ. Recheck the map, game version and mods.');
+  const rows=checkRoads(rz.bin?fromBinary(ref):fromText(ref));
+  const insert=roadText(rows,where);
+  return {tz,cfg,game,where,insert,count:rows.length,provinces:ids.length,kind:rz.bin?'binary':'text'};
+}
+async function build(x,report=()=>{}){
+  report('Rebuilding a separate copy of the campaign…');
+  const {tz,game,where,insert}=x;
+  const parts=[game.subarray(0,where.at),insert,game.subarray(where.at)];
+  const size=game.length+insert.length;
+  guard(size<=lim,'The repaired save exceeds the browser size limit.');
+  const crc=checksum(parts);
+  const zip=new Uint8Array(await new Response(new Blob(parts).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+  const head=tz.a.slice(0,tz.payload),tail=tz.a.slice(tz.cd);
+  for(const [a,i] of [[head,tz.start+14],[tail,16]]){
+    put(a,i,crc);put(a,i+4,zip.length);put(a,i+8,size);
+  }
+  put(tail,71,zip.length+39);
+  const out=new Blob([head,zip,tail],{type:'application/octet-stream'});
+  report('Reopening the output and checking every decompressed byte…');
+  const check=envelope(new Uint8Array(await out.arrayBuffer()));
+  guard(eqAt(check.a,0,tz.a.subarray(0,tz.start))&&check.len===size,'Header or size check failed.');
+  await inflate(check,parts);
+  return out;
+}
+// UI START
+const el=id=>document.getElementById(id);
+let plan=null,url=null;
+function statusLine(text,error=false){
+  el('msg').textContent=text;
+  el('msg').dataset.error=error?'yes':'no';
+}
+function busy(value){
+  for(const id of ['analyze','target','reference'])el(id).disabled=value;
+  el('make').disabled=value||!plan;
+}
+function reset(){
+  if(url)URL.revokeObjectURL(url);
+  plan=null;url=null;el('download').hidden=true;el('download').removeAttribute('href');
+  busy(false);statusLine('Select Check saves to inspect the current files.');
+}
+for(const id of ['target','reference'])el(id).addEventListener('change',reset);
+el('analyze').onclick=async()=>{
+  reset();busy(true);
+  try{
+    const x=await inspect(el('target').files[0],el('reference').files[0],statusLine);
+    const label='CK3 '+x.cfg.version+(x.cfg.date?' · '+x.cfg.date:'');
+    if(x.diagnosis)statusLine(label+' · Empty road database confirmed. Choose a fresh reference and check both saves.');
+    else{
+      plan=x;
+      statusLine(label+' · Campaign road database is empty. '+x.provinces.toLocaleString('en-US')+' province IDs match. Found '+x.count.toLocaleString('en-US')+' roads in the '+x.kind+' reference. Review the count, then create the copy.');
+    }
+  }catch(e){statusLine('Stopped. '+e.message,true)}
+  finally{busy(false)}
+};
+el('make').onclick=async()=>{
+  if(!plan)return;
+  busy(true);
+  try{
+    const result=await build(plan,statusLine);
+    url=URL.createObjectURL(result);
+    const a=el('download');
+    a.href=url;
+    a.download='CK3-Roads-Repaired-'+Date.now()+'.ck3';
+    a.hidden=false;
+    statusLine('Verified '+plan.count.toLocaleString('en-US')+' road records. Download your new save and test it in CK3. Both original files are untouched.');
+  }catch(e){statusLine('Stopped. '+e.message,true)}
+  finally{plan=null;busy(false)}
+};
+</script></body></html>
